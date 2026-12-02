@@ -1,7 +1,6 @@
 .venv/
 .idea/
-claude/
-.cursor
+.cursor/
 __pycache__/
 *.py[cod]
 .env
