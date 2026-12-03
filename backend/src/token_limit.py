@@ -1,9 +1,10 @@
 from datetime import datetime, timedelta
 
-from sqlalchemy import func
-from sqlmodel import Session, select
+from sqlalchemy import and_, func, or_
+from sqlmodel import Session, col, select
 
 from .models_events import UsageEvent
+from .privacy_ip import ip_hash_for
 
 TOKEN_LIMIT = 50_000
 TOKEN_WINDOW_DAYS = 30
@@ -27,9 +28,19 @@ def token_notice_for(used: int) -> str | None:
     return None
 
 
+def _ip_match(ip_address: str):
+    digest = ip_hash_for(ip_address)
+    if digest is None:
+        return UsageEvent.ip_address == ip_address
+    return or_(
+        col(UsageEvent.ip_hash) == digest,
+        and_(col(UsageEvent.ip_hash).is_(None), col(UsageEvent.ip_address) == ip_address),
+    )
+
+
 def _column_sum(session: Session, column, ip_address: str, start: datetime, now: datetime) -> int:
     statement = select(func.coalesce(func.sum(column), 0)).where(
-        UsageEvent.ip_address == ip_address,
+        _ip_match(ip_address),
         UsageEvent.occurred_at >= start,
         UsageEvent.occurred_at <= now,
     )

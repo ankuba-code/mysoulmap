@@ -10,6 +10,9 @@
 #
 # Vor dem ersten Start /opt/mysoulmap/.env anlegen (siehe .env.example).
 # Die Datei wird von git nicht überschrieben.
+# Datenschutz: IP_RAW_RETENTION_DAYS (14), IP_HASH_SECRET (pflicht, sonst keine IP-Kürzung),
+# OPENROUTER_ZDR (true), LANGFUSE_MASK_INPUT (true). Ohne die beiden Langfuse-Schlüssel
+# wird nichts an Langfuse gesendet.
 #
 # Privates Repository: Deploy-Key für git@github.com:ankuba-code/mysoulmap.git
 # oder REPO_URL mit einem Token setzen.

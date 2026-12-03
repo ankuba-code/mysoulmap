@@ -73,6 +73,7 @@ export default function FeedbackBar({ copy, light = false }) {
               placeholder={copy.feedbackPlaceholder}
               className="w-full rounded-xl bg-stone-50 px-3 py-2 text-[14px] text-stone-900 outline-none ring-1 ring-stone-200"
             />
+            <p className="text-[12px] leading-snug text-stone-500">{copy.feedbackPrivacy}</p>
             {error ? <p className="text-[13px] text-rose-700">{error}</p> : null}
             <div className="flex gap-2">
               <button

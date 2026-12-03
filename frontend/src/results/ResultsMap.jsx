@@ -68,7 +68,7 @@ export default function ResultsMap({ places, focusPlaceId = null, origin = null,
       <ZoomControl zoomInTitle={zoomIn} zoomOutTitle={zoomOut} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        url="/tiles/{z}/{x}/{y}.png"
       />
       <RefreshSize />
       {focused ? null : <FitPlaces places={places} origin={origin} />}

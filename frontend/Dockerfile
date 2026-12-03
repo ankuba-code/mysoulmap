@@ -10,4 +10,6 @@ RUN npm run build
 FROM nginx:alpine
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker-entrypoint.d/40-tile-cache.sh /docker-entrypoint.d/40-tile-cache.sh
+RUN chmod 755 /docker-entrypoint.d/40-tile-cache.sh
 EXPOSE 80

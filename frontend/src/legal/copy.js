@@ -29,9 +29,12 @@ const PAGES = {
         {
           heading: "Anbieter",
           paragraphs: [
-            "SoulMap ist ein Angebot von Andre Kubasch und unter https://app.mithertz.online erreichbar.",
+            "SoulMap ist ein Angebot von Andre Kubasch und Guillermo Rodini unter https://app.mithertz.online erreichbar.",
             "E-Mail: intouch@mithertz.online",
-            "Eine ladungsfähige Postanschrift nach § 5 DDG ist hier noch nicht eingetragen. Eine Telefonnummer wird nicht angegeben.",
+            "Adresse: Karlstr. 2, 12557 Berlin",
+            "Telefon: +49 (0)155 62689541",
+            "Internet: sutilviajero.space",
+            "E-Mail: guillermo.rodini@sutilviajero.space"
           ],
         },
         {
@@ -68,26 +71,45 @@ const PAGES = {
             "Verantwortlich für die Verarbeitung ist Andre Kubasch, E-Mail intouch@mithertz.online.",
           ],
         },
+        // TODO: juristisch prüfen
         {
           heading: "Was im Browser bleibt",
           paragraphs: [
-            "Es gibt kein Nutzerkonto und kein Login. Ritual, Sprache und die Ergebnisseite liegen im sessionStorage dieses Browsers. Sie verlassen das Gerät erst, wenn eine Funktion sie ausdrücklich mitsendet, und entfallen, wenn der Tab geschlossen oder das Ritual neu begonnen wird.",
+            "Es gibt kein Nutzerkonto und kein Login. Ritual und Sprache liegen im sessionStorage dieses Browsers, unter den Schlüsseln soulmap.ritual und soulmap.language. Sie verlassen das Gerät erst, wenn eine Funktion sie ausdrücklich mitsendet, und entfallen, wenn der Tab geschlossen oder das Ritual neu begonnen wird.",
+            "Ob das Intro schon gesehen wurde, merkt sich localStorage unter dem Schlüssel soulmap_splash_seen_v1.",
             "Die öffentliche Seite setzt keine Cookies.",
           ],
         },
+        // TODO: juristisch prüfen
         {
           heading: "Reiseassistent",
           paragraphs: [
-            "Wenn du den Reiseassistenten nutzt, werden deine Nachricht und der dafür nötige Gesprächsverlauf an OpenAI übermittelt, um die Antwort zu erzeugen. OpenAI verarbeitet diese Inhalte in den USA. Dieselben Inhalte können zur technischen Überwachung der KI-Anbindung an Langfuse übermittelt werden.",
+            "Wenn du den Reiseassistenten nutzt, werden deine Nachricht und der dafür nötige Gesprächsverlauf über OpenRouter (USA) an OpenAI oder Anthropic übermittelt, um die Antwort zu erzeugen. Das ist ein Drittlandtransfer. Grundlage: [AVV/SCC-Grundlage eintragen].",
+            "Dieselben Inhalte können zur technischen Überwachung an Langfuse übermittelt werden, aber nur wenn beide Langfuse-Schlüssel gesetzt sind. Ohne diese Schlüssel verlässt der Chat das System nicht dorthin. Sind die Schlüssel gesetzt, werden Nutzereingaben im Trace maskiert, solange das nicht abgeschaltet ist.",
             "Die letzte Nutzernachricht wird zusätzlich gekürzt auf 500 Zeichen in der eigenen Nutzungsstatistik gespeichert. Assistentenantworten und der übrige Verlauf werden dort nicht gespeichert. Zweck sind Missbrauchsschutz, das Token-Limit und der interne Monatsreport. Rechtsgrundlage ist Artikel 6 Absatz 1 Buchstabe f DSGVO (berechtigtes Interesse). Diese Speicherung endet 6 Monate nach dem Ereignis.",
           ],
         },
+        // TODO: juristisch prüfen
         {
           heading: "Nutzungsstatistik und Standort",
           paragraphs: [
             "IP-Adresse, der daraus lokal abgeleitete Ländercode und die primäre Sprache des Browsers, zum Beispiel de-DE, werden in der Nutzungsstatistik gespeichert. Die Länderermittlung nutzt GeoLite2-Daten von MaxMind auf dem eigenen Server. Die IP-Adresse wird dafür nicht an MaxMind gesendet. Auf der Ergebnisseite kann daraus ein ungefährer Standort für die Karte entstehen.",
-            "Zweck sind Betrieb, Missbrauchsschutz und technisches Monitoring. Rechtsgrundlage ist Artikel 6 Absatz 1 Buchstabe f DSGVO. Die Speicherung endet 6 Monate nach dem Ereignis.",
+            "Die volle IP-Adresse bleibt höchstens IP_RAW_RETENTION_DAYS Tage gespeichert, Voreinstellung 14 Tage, und dient der Missbrauchsabwehr, darunter dem Token-Deckel. Danach wird sie gekürzt: bei IPv4 fällt das letzte Oktett weg, bei IPv6 bleibt das Netz /48. Ländercode und Systemsprache bleiben unverändert. Gelöscht wird die Zeile 6 Monate nach dem Ereignis. Rechtsgrundlage ist Artikel 6 Absatz 1 Buchstabe f DSGVO (berechtigtes Interesse).",
             "Ein Ortsname kann zur Positionierung auf der Karte an den Geocoding-Dienst von Open-Meteo gesendet werden. Die IP-Adresse der Nutzerin oder des Nutzers wird dabei nicht mitgeschickt.",
+          ],
+        },
+        // TODO: juristisch prüfen
+        {
+          heading: "Feedback",
+          paragraphs: [
+            "Zu einer Assistentenantwort kannst du eine Bewertung und eine optionale Notiz hinterlassen. Gespeichert wird die Notiz, nicht der Gesprächsverlauf. E-Mail-Adressen und Telefonnummern werden vor dem Speichern durch „[entfernt]“ ersetzt. Die Notiz liegt in der Nutzungsstatistik und wird nach 6 Monaten gelöscht.",
+          ],
+        },
+        // TODO: juristisch prüfen
+        {
+          heading: "Kartenkacheln",
+          paragraphs: [
+            "Die Karte auf der Ergebnisseite und im Terrain-Dialog lädt Kacheln über den eigenen Server. Dein Browser verbindet sich dafür nicht direkt mit OpenStreetMap. Die Kacheln stammen von OpenStreetMap-Mitwirkenden. Der Hinweis „© OpenStreetMap contributors“ bleibt sichtbar.",
           ],
         },
         {
@@ -96,10 +118,12 @@ const PAGES = {
             "Ein Klick auf „Unterkunft suchen“ ist eine Anzeige und leitet zu Booking.com weiter. Ab dort verarbeitet Booking.com die Anfrage nach eigenen Regeln.",
           ],
         },
+        // TODO: juristisch prüfen
         {
           heading: "Deine Rechte",
           paragraphs: [
-            "Du kannst Auskunft, Berichtigung, Löschung und Einschränkung verlangen und der Verarbeitung auf Grundlage des berechtigten Interesses widersprechen. Dafür genügt eine E-Mail an die oben genannte Adresse. Außerdem besteht ein Beschwerderecht bei einer Datenschutzaufsichtsbehörde.",
+            "Du kannst Auskunft, Berichtigung, Löschung und Einschränkung verlangen und der Verarbeitung auf Grundlage des berechtigten Interesses widersprechen. Dafür genügt eine E-Mail an intouch@mithertz.online. Außerdem besteht ein Beschwerderecht bei einer Datenschutzaufsichtsbehörde.",
+            "Postalische Anschrift: [postalische Anschrift eintragen].",
           ],
         },
         {
@@ -118,9 +142,12 @@ const PAGES = {
         {
           heading: "Provider",
           paragraphs: [
-            "SoulMap is offered by Andre Kubasch and is available at https://app.mithertz.online.",
+            "SoulMap is offered by Andre Kubasch and Guillermo Rodini and is available at https://app.mithertz.online.",
             "Email: intouch@mithertz.online",
-            "A postal address for service under § 5 DDG is not listed here yet. No telephone number is given.",
+            "Address: Karlstr. 2, 12557 Berlin",
+            "Phone: +49 (0)155 62689541",
+            "Email: guillermo.rodini@sutilviajero.space",
+            "Internet: sutilviajero.space",
           ],
         },
         {
@@ -155,26 +182,45 @@ const PAGES = {
           heading: "Controller",
           paragraphs: ["The controller is Andre Kubasch, email intouch@mithertz.online."],
         },
+        // TODO: juristisch prüfen
         {
           heading: "What stays in the browser",
           paragraphs: [
-            "There is no user account and no login. The ritual, the language and the results page stay in this browser’s session storage. They leave the device only when a function explicitly sends them, and they disappear when the tab is closed or the ritual is started again.",
+            "There is no user account and no login. The ritual and the language stay in this browser’s session storage, under the keys soulmap.ritual and soulmap.language. They leave the device only when a function explicitly sends them, and they disappear when the tab is closed or the ritual is started again.",
+            "Whether the intro has already been seen is remembered in localStorage under the key soulmap_splash_seen_v1.",
             "The public site does not set cookies.",
           ],
         },
+        // TODO: juristisch prüfen
         {
           heading: "Travel assistant",
           paragraphs: [
-            "When you use the travel assistant, your message and the conversation needed for the reply are sent to OpenAI in order to produce the answer. OpenAI processes this content in the United States. The same content can be sent to Langfuse to monitor the AI connection technically.",
+            "When you use the travel assistant, your message and the conversation needed for the reply are sent via OpenRouter (United States) to OpenAI or Anthropic in order to produce the answer. This is a transfer to a third country. Basis: [AVV/SCC-Grundlage eintragen].",
+            "The same content can be sent to Langfuse for technical monitoring, but only when both Langfuse keys are set. Without those keys the chat does not leave the system for Langfuse. When the keys are set, user input is masked in the trace unless that is switched off.",
             "The latest user message is also stored, shortened to 500 characters, in SoulMap’s own usage statistics. Assistant replies and the rest of the thread are not stored there. The purpose is abuse prevention, the token limit and the internal monthly report. The legal basis is Article 6(1)(f) GDPR (legitimate interest). This storage ends 6 months after the event.",
           ],
         },
+        // TODO: juristisch prüfen
         {
           heading: "Usage statistics and location",
           paragraphs: [
             "The IP address, the country code derived from it locally, and the primary language of the browser, for example de-DE, are stored in the usage statistics. Country lookup uses MaxMind GeoLite2 data on SoulMap’s own server. The IP address is not sent to MaxMind for this. On the results page an approximate location for the map can be derived from it.",
-            "The purpose is operation, abuse prevention and technical monitoring. The legal basis is Article 6(1)(f) GDPR. Storage ends 6 months after the event.",
+            "The full IP address is kept for at most IP_RAW_RETENTION_DAYS days, 14 days by default, for abuse prevention, including the token cap. After that it is shortened: for IPv4 the last octet is removed, for IPv6 the /48 network remains. Country code and system language stay unchanged. The row is deleted 6 months after the event. The legal basis is Article 6(1)(f) GDPR (legitimate interest).",
             "A place name can be sent to the Open-Meteo geocoding service in order to position it on the map. The visitor’s IP address is not included.",
+          ],
+        },
+        // TODO: juristisch prüfen
+        {
+          heading: "Feedback",
+          paragraphs: [
+            "You can leave a rating and an optional note on an assistant reply. The note is stored, not the conversation. Email addresses and phone numbers are replaced with “[entfernt]” before storage. The note sits in the usage statistics and is deleted after 6 months.",
+          ],
+        },
+        // TODO: juristisch prüfen
+        {
+          heading: "Map tiles",
+          paragraphs: [
+            "The map on the results page and in the terrain dialog loads tiles through SoulMap’s own server. Your browser does not connect directly to OpenStreetMap for this. The tiles come from OpenStreetMap contributors. The notice “© OpenStreetMap contributors” stays visible.",
           ],
         },
         {
@@ -183,10 +229,12 @@ const PAGES = {
             "A click on “Find a stay” is an advertisement and continues to Booking.com. From there, Booking.com processes the request under its own rules.",
           ],
         },
+        // TODO: juristisch prüfen
         {
           heading: "Your rights",
           paragraphs: [
-            "You can request access, rectification, erasure and restriction, and you can object to processing based on legitimate interest. An email to the address above is enough. You also have the right to lodge a complaint with a data protection authority.",
+            "You can request access, rectification, erasure and restriction, and you can object to processing based on legitimate interest. An email to intouch@mithertz.online is enough. You also have the right to lodge a complaint with a data protection authority.",
+            "Postal address: [postalische Anschrift eintragen].",
           ],
         },
         {
@@ -205,9 +253,12 @@ const PAGES = {
         {
           heading: "Prestador",
           paragraphs: [
-            "SoulMap es una oferta de Andre Kubasch y está disponible en https://app.mithertz.online.",
+            "SoulMap es una oferta de Andre Kubasch y Guillermo Rodini y está disponible en https://app.mithertz.online.",
             "Correo: intouch@mithertz.online",
-            "Aquí todavía no figura una dirección postal hábil para notificaciones según el § 5 DDG. No se indica un teléfono.",
+            "Correo: guillermo.rodini@sutilviajero.space",
+            "Dirección: Karlstr. 2, 12557 Berlin",
+            "Teléfono: +49 (0)155 62689541",
+            "Internet: sutilviajero.space",
           ],
         },
         {
@@ -240,28 +291,42 @@ const PAGES = {
       sections: [
         {
           heading: "Responsable",
-          paragraphs: ["El responsable del tratamiento es Andre Kubasch, correo intouch@mithertz.online."],
-        },
-        {
-          heading: "Qué permanece en el navegador",
-          paragraphs: [
-            "No hay cuenta de usuario ni inicio de sesión. El ritual, el idioma y la página de resultados permanecen en el sessionStorage de este navegador. Solo salen del dispositivo cuando una función los envía de forma expresa, y desaparecen al cerrar la pestaña o al empezar el ritual de nuevo.",
-            "El sitio público no instala cookies.",
+          paragraphs: ["El responsable del tratamiento es Andre Kubasch, correo intouch@mithertz.online. Guillermo Rodini, correo guillermo.rodini@sutilviajero.space.",
+            "Dirección: Karlstr. 2, 12557 Berlin",
+            "Teléfono: +49 (0)155 62689541",
+            "Email: guillermo.rodini@sutilviajero.space",
+            "Internet: sutilviajero.space",
           ],
         },
         {
           heading: "Asistente de viaje",
           paragraphs: [
-            "Si usas el asistente de viaje, tu mensaje y la conversación necesaria para la respuesta se envían a OpenAI para generarla. OpenAI trata esos contenidos en Estados Unidos. Los mismos contenidos pueden enviarse a Langfuse para la supervisión técnica de la conexión con la IA.",
+            "Si usas el asistente de viaje, tu mensaje y la conversación necesaria para la respuesta se envían a través de OpenRouter (EE. UU.) a OpenAI o Anthropic para generarla. Es una transferencia a un tercer país. Base: [AVV/SCC-Grundlage eintragen].",
+            "Los mismos contenidos pueden enviarse a Langfuse para la supervisión técnica, pero solo si están configuradas las dos claves de Langfuse. Sin esas claves el chat no sale del sistema hacia Langfuse. Con las claves, las entradas de la persona usuaria se enmascaran en el rastro, salvo que eso esté desactivado.",
             "Además se guarda el último mensaje de la persona usuaria, abreviado a 500 caracteres, en la estadística de uso propia. Las respuestas del asistente y el resto del hilo no se guardan allí. La finalidad es prevenir abusos, aplicar el límite de tokens y elaborar el informe mensual interno. La base jurídica es el artículo 6, apartado 1, letra f, del RGPD (interés legítimo). Este almacenamiento termina 6 meses después del evento.",
           ],
         },
+        // TODO: juristisch prüfen
         {
           heading: "Estadística de uso y ubicación",
           paragraphs: [
             "La dirección IP, el código de país derivado localmente y el idioma principal del navegador, por ejemplo de-DE, se guardan en la estadística de uso. El país se obtiene con datos GeoLite2 de MaxMind en el propio servidor. La dirección IP no se envía a MaxMind para ello. En la página de resultados puede calcularse una ubicación aproximada para el mapa.",
-            "La finalidad es el funcionamiento, la prevención de abusos y la monitorización técnica. La base jurídica es el artículo 6, apartado 1, letra f, del RGPD. El almacenamiento termina 6 meses después del evento.",
+            "La IP completa se conserva como máximo IP_RAW_RETENTION_DAYS días, 14 días por defecto, para prevenir abusos, incluido el límite de tokens. Después se acorta: en IPv4 se quita el último octeto y en IPv6 queda la red /48. El código de país y el idioma del sistema no cambian. La fila se borra 6 meses después del evento. La base jurídica es el artículo 6, apartado 1, letra f, del RGPD (interés legítimo).",
             "Un nombre de lugar puede enviarse al servicio de geocodificación de Open-Meteo para situarlo en el mapa. La dirección IP de la persona visitante no se incluye.",
+          ],
+        },
+        // TODO: juristisch prüfen
+        {
+          heading: "Comentarios",
+          paragraphs: [
+            "Puedes dejar una valoración y una nota opcional sobre una respuesta del asistente. Se guarda la nota, no la conversación. Las direcciones de correo y los números de teléfono se sustituyen por «[entfernt]» antes de guardar. La nota está en la estadística de uso y se elimina a los 6 meses.",
+          ],
+        },
+        // TODO: juristisch prüfen
+        {
+          heading: "Teselas del mapa",
+          paragraphs: [
+            "El mapa de la página de resultados y del diálogo del terreno carga las teselas a través del propio servidor. Tu navegador no se conecta directamente a OpenStreetMap para ello. Las teselas proceden de quienes contribuyen a OpenStreetMap. El aviso «© OpenStreetMap contributors» permanece visible.",
           ],
         },
         {
@@ -270,10 +335,12 @@ const PAGES = {
             "Un clic en «Buscar alojamiento» es un anuncio y continúa en Booking.com. A partir de ahí, Booking.com trata la solicitud según sus propias reglas.",
           ],
         },
+        // TODO: juristisch prüfen
         {
           heading: "Tus derechos",
           paragraphs: [
-            "Puedes solicitar acceso, rectificación, supresión y limitación, y oponerte al tratamiento basado en el interés legítimo. Basta un correo a la dirección indicada arriba. También tienes derecho a reclamar ante una autoridad de protección de datos.",
+            "Puedes solicitar acceso, rectificación, supresión y limitación, y oponerte al tratamiento basado en el interés legítimo. Basta un correo a intouch@mithertz.online. También tienes derecho a reclamar ante una autoridad de protección de datos.",
+            "Dirección postal: [postalische Anschrift eintragen].",
           ],
         },
         {
@@ -290,24 +357,27 @@ const PAGES = {
       title: "Выходные данные",
       sections: [
         {
-          heading: "Оператор",
+          heading: "Поставщик",
           paragraphs: [
-            "SoulMap — предложение Andre Kubasch, сайт https://app.mithertz.online.",
+            "SoulMap — предложение Andre Kubasch и Guillermo Rodini, доступное по адресу https://app.mithertz.online.",
             "Эл. почта: intouch@mithertz.online",
-            "Почтовый адрес для официальных уведомлений по § 5 DDG здесь пока не указан. Телефон не указан.",
+            "Адрес: Karlstr. 2, 12557 Berlin",
+            "Телефон: +49 (0)155 62689541",
+            "Сайт: sutilviajero.space",
+            "Эл. почта: guillermo.rodini@sutilviajero.space",
           ],
         },
         {
           heading: "Содержание",
           paragraphs: [
-            "После короткого ритуала SoulMap показывает места из собранного атласа и помощника в пути. Помощник — это искусственный интеллект. Указание появляется на странице результатов, как только она загрузилась.",
-            "Подсказки необязательны. Это не туристическая, юридическая, медицинская консультация и не консультация по безопасности.",
+            "После короткого ритуала SoulMap показывает места из собранного атласа и помощника в пути. Помощник — искусственный интеллект. Указание об этом появляется на странице результатов, как только она загрузилась.",
+            "Предложения ни к чему не обязывают. Они не являются консультацией по путешествиям, праву, здоровью или безопасности.",
           ],
         },
         {
           heading: "Реклама",
           paragraphs: [
-            "«Найти жильё» помечено как реклама и ведёт на Booking.com. Договор заключается только с соответствующим поставщиком, не с SoulMap.",
+            "«Найти жильё» обозначено как реклама и ведёт на Booking.com. Договор заключается только с соответствующим поставщиком, а не с SoulMap.",
           ],
         },
       ],
@@ -329,26 +399,45 @@ const PAGES = {
           heading: "Ответственный",
           paragraphs: ["Ответственный за обработку — Andre Kubasch, эл. почта intouch@mithertz.online."],
         },
+        // TODO: juristisch prüfen
         {
           heading: "Что остаётся в браузере",
           paragraphs: [
-            "Учётной записи и входа нет. Ритуал, язык и страница результатов лежат в sessionStorage этого браузера. Они покидают устройство только тогда, когда функция явно их отправляет, и исчезают, когда вкладка закрыта или ритуал начат заново.",
+            "Учётной записи и входа нет. Ритуал и язык лежат в sessionStorage этого браузера, в ключах soulmap.ritual и soulmap.language. Они покидают устройство только тогда, когда функция явно их отправляет, и исчезают, когда вкладка закрыта или ритуал начат заново.",
+            "Видел ли посетитель вступление, запоминает localStorage в ключе soulmap_splash_seen_v1.",
             "Публичный сайт не ставит cookie.",
           ],
         },
+        // TODO: juristisch prüfen
         {
           heading: "Помощник в пути",
           paragraphs: [
-            "Если ты пользуешься помощником, твоё сообщение и переписка, нужная для ответа, передаются в OpenAI, чтобы создать ответ. OpenAI обрабатывает эти данные в США. Те же данные могут передаваться в Langfuse для технического наблюдения за подключением к ИИ.",
+            "Если ты пользуешься помощником, твоё сообщение и переписка, нужная для ответа, передаются через OpenRouter (США) в OpenAI или Anthropic, чтобы создать ответ. Это передача в третью страну. Основание: [AVV/SCC-Grundlage eintragen].",
+            "Те же данные могут передаваться в Langfuse для технического наблюдения, но только если заданы оба ключа Langfuse. Без этих ключей чат туда не уходит. Если ключи заданы, ввод пользователя в трейсе маскируется, пока это не отключено.",
             "Последнее сообщение пользователя дополнительно хранится в собственной статистике использования, сокращённое до 500 знаков. Ответы помощника и остальной ход разговора там не сохраняются. Цель — защита от злоупотреблений, лимит токенов и внутренний месячный отчёт. Правовое основание — статья 6 абзац 1 буква f GDPR (законный интерес). Это хранение заканчивается через 6 месяцев после события.",
           ],
         },
+        // TODO: juristisch prüfen
         {
           heading: "Статистика и местоположение",
           paragraphs: [
             "IP-адрес, полученный из него локально код страны и основной язык браузера, например de-DE, сохраняются в статистике использования. Страна определяется по данным GeoLite2 от MaxMind на собственном сервере. IP-адрес для этого в MaxMind не отправляется. На странице результатов из этого может получиться приблизительное место для карты.",
-            "Цель — работа сервиса, защита от злоупотреблений и технический мониторинг. Правовое основание — статья 6 абзац 1 буква f GDPR. Хранение заканчивается через 6 месяцев после события.",
+            "Полный IP-адрес хранится не дольше IP_RAW_RETENTION_DAYS дней, по умолчанию 14, для защиты от злоупотреблений, в том числе для потолка токенов. Затем он сокращается: у IPv4 убирается последний октет, у IPv6 остаётся сеть /48. Код страны и язык системы не меняются. Строка удаляется через 6 месяцев после события. Правовое основание — статья 6 абзац 1 буква f GDPR (законный интерес).",
             "Название места может отправляться в геокодер Open-Meteo, чтобы поставить точку на карте. IP-адрес посетителя при этом не передаётся.",
+          ],
+        },
+        // TODO: juristisch prüfen
+        {
+          heading: "Отзыв",
+          paragraphs: [
+            "К ответу помощника можно оставить оценку и необязательную заметку. Сохраняется заметка, не ход разговора. Адреса почты и номера телефонов перед сохранением заменяются на «[entfernt]». Заметка лежит в статистике использования и удаляется через 6 месяцев.",
+          ],
+        },
+        // TODO: juristisch prüfen
+        {
+          heading: "Тайлы карты",
+          paragraphs: [
+            "Карта на странице результатов и в диалоге местности загружает тайлы через собственный сервер. Браузер для этого не соединяется с OpenStreetMap напрямую. Тайлы принадлежат участникам OpenStreetMap. Пометка «© OpenStreetMap contributors» остаётся видимой.",
           ],
         },
         {
@@ -357,10 +446,12 @@ const PAGES = {
             "Нажатие «Найти жильё» — это реклама и переход на Booking.com. Дальше запрос обрабатывает Booking.com по своим правилам.",
           ],
         },
+        // TODO: juristisch prüfen
         {
           heading: "Твои права",
           paragraphs: [
-            "Ты можешь запросить доступ, исправление, удаление и ограничение обработки и возразить против обработки на основании законного интереса. Достаточно письма на адрес выше. Также можно подать жалобу в надзорный орган по защите данных.",
+            "Ты можешь запросить доступ, исправление, удаление и ограничение обработки и возразить против обработки на основании законного интереса. Достаточно письма на intouch@mithertz.online. Также можно подать жалобу в надзорный орган по защите данных.",
+            "Почтовый адрес: [postalische Anschrift eintragen].",
           ],
         },
         {

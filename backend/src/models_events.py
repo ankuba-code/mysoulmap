@@ -27,12 +27,14 @@ class UsageEvent(SQLModel, table=True):
         Index("ix_usage_events_country_code", "country_code"),
         Index("ix_usage_events_place_id", "place_id"),
         Index("ix_usage_events_llm_status", "llm_status"),
+        Index("ix_usage_events_ip_hash", "ip_hash"),
     )
 
     id: int | None = Field(default=None, primary_key=True)
     event_type: EventType = Field(sa_column=Column(Enum(EventType), nullable=False))
     occurred_at: datetime = Field(sa_column=Column(DateTime(timezone=False), nullable=False))
     ip_address: str = Field(max_length=45)
+    ip_hash: str | None = Field(default=None, max_length=64)
     country_code: str = Field(max_length=2)
     os_language: str | None = Field(default=None, max_length=16)
     place_id: str | None = Field(default=None, max_length=40)

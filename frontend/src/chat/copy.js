@@ -28,6 +28,8 @@ export const COPY = {
     feedbackTitle: "Kurzes Feedback",
     feedbackHint: "Was war an der Antwort gut oder schief?",
     feedbackPlaceholder: "Optional",
+    feedbackPrivacy:
+      "Bitte keine Namen, Kontaktdaten oder andere persönliche Angaben eintragen. Die Notiz wird anonym gespeichert und nach 6 Monaten gelöscht.",
     feedbackSend: "Senden",
     feedbackCancel: "Abbrechen",
     feedbackThanks: "Danke, das ist angekommen.",
@@ -62,6 +64,8 @@ export const COPY = {
     feedbackTitle: "A short note",
     feedbackHint: "What worked or went wrong in this answer?",
     feedbackPlaceholder: "Optional",
+    feedbackPrivacy:
+      "Please do not enter names, contact details or other personal information. The note is stored anonymously and deleted after 6 months.",
     feedbackSend: "Send",
     feedbackCancel: "Cancel",
     feedbackThanks: "Thank you, that arrived.",
@@ -96,6 +100,8 @@ export const COPY = {
     feedbackTitle: "Una nota breve",
     feedbackHint: "¿Qué estuvo bien o mal en esta respuesta?",
     feedbackPlaceholder: "Opcional",
+    feedbackPrivacy:
+      "No indiques nombres, datos de contacto ni otra información personal. La nota se guarda de forma anónima y se elimina a los 6 meses.",
     feedbackSend: "Enviar",
     feedbackCancel: "Cancelar",
     feedbackThanks: "Gracias, ya llegó.",
@@ -130,6 +136,8 @@ export const COPY = {
     feedbackTitle: "Короткая заметка",
     feedbackHint: "Что в ответе было удачно или мимо?",
     feedbackPlaceholder: "Необязательно",
+    feedbackPrivacy:
+      "Пожалуйста, не указывай имена, контактные данные или другие личные сведения. Заметка хранится анонимно и удаляется через 6 месяцев.",
     feedbackSend: "Отправить",
     feedbackCancel: "Отмена",
     feedbackThanks: "Спасибо, это дошло.",

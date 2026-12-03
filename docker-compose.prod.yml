@@ -5,10 +5,14 @@ services:
     environment:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_ZDR=${OPENROUTER_ZDR:-true}
       - LANGFUSE_PUBLIC_KEY=${LANGFUSE_PUBLIC_KEY:-}
       - LANGFUSE_SECRET_KEY=${LANGFUSE_SECRET_KEY:-}
       - LANGFUSE_BASE_URL=${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
       - LANGFUSE_PROJECT_URL=${LANGFUSE_PROJECT_URL:-}
+      - LANGFUSE_MASK_INPUT=${LANGFUSE_MASK_INPUT:-true}
+      - IP_RAW_RETENTION_DAYS=${IP_RAW_RETENTION_DAYS:-14}
+      - IP_HASH_SECRET=${IP_HASH_SECRET:-}
       - BOOKING_AFFILIATE_ID=${BOOKING_AFFILIATE_ID}
       - MYSQL_HOST=db
       - MYSQL_USER=${MYSQL_USER}
@@ -91,6 +95,8 @@ services:
       - "127.0.0.1:8080:80"
     depends_on:
       - api
+    volumes:
+      - tile_cache:/var/cache/nginx
     networks:
       - internal
 
@@ -99,3 +105,4 @@ networks:
 
 volumes:
   db_data:
+  tile_cache:

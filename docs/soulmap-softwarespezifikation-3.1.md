@@ -307,3 +307,20 @@ Weiter offen:
 ---
 
 *Diese Fassung 3.1 ersetzt 3.0 als Beschreibung der Anwendung. 3.0 und die älteren Dokumente bleiben als Vorgänger im Ordner `docs/`.*
+
+---
+
+## 15. Datenschutz-Härtung (Entwurf für Fassung 3.2)
+
+TODO: juristisch prüfen. Dieser Abschnitt beschreibt den umgesetzten Stand. Er ist noch keine freigegebene Fassung 3.2.
+
+- `usage_events.ip_address` bleibt höchstens `IP_RAW_RETENTION_DAYS` Tage vollständig, Voreinstellung 14. Der tägliche Lauf in `run_purge`, derselbe wie die Löschung nach 6 Monaten, kürzt danach IPv4 auf das letzte Oktett 0 und IPv6 auf die Netzadresse `/48`. `country_code` und `os_language` bleiben. Ohne `IP_HASH_SECRET` wird nicht gekürzt.
+- Der Token-Deckel von 50.000 Tokens in 30 Tagen je IP liest `ip_hash` (HMAC-SHA256 der kanonischen IP mit `IP_HASH_SECRET`). So gilt er nach der Kürzung weiter. Rate-Limit und Subnetz-Budget nutzen weiter die IP der laufenden Anfrage, nicht die Tabelle.
+- Admin-Rohdaten zeigen die gespeicherte Adresse: voll, solange die Zeile noch nicht gekürzt ist, danach die gekürzte Form.
+- `POST /feedback` ersetzt E-Mail-Adressen und Telefonnummern in der Notiz durch `[entfernt]`. Der Dialog weist in de, en, es und ru darauf hin, keine persönlichen Angaben einzutragen.
+- Leaflet lädt Kacheln über `/tiles/{z}/{x}/{y}.png`. nginx speichert sie zwischen und holt sie von `tile.openstreetmap.org`, ohne Cookies und ohne `X-Forwarded-For` des Besuchers. Die Zuordnung „© OpenStreetMap contributors“ bleibt sichtbar.
+- `OPENROUTER_ZDR` steht standardmäßig auf wahr. `complete_llm` setzt dann `provider.require_parameters`, `provider.data_collection` auf `deny` und `provider.zdr` auf wahr. Fehlt ein passender Anbieter (HTTP 404), gilt der bestehende Fallback mit dem Fehlercode `LLM_NO_ZDR_PROVIDER`. Das OpenRouter-Konto steht auf „ZDR only“ (gesetzt am 27.11.2026). Damit schließt die Anfrage Safety-Retention-Endpunkte aus. Die Wahl liegt im Konto, nicht in einem weiteren Request-Feld.
+- Ohne `LANGFUSE_PUBLIC_KEY` und `LANGFUSE_SECRET_KEY` wird kein Langfuse-Client erzeugt. Mit Schlüsseln maskiert `LANGFUSE_MASK_INPUT` (Voreinstellung wahr) Nutzerrollen und Freitext im Trace, bevor sie das SDK als Input ablegt.
+- Die Seite `/datenschutz` nennt diese Punkte als Entwurf, mit Platzhaltern `[AVV/SCC-Grundlage eintragen]` und `[postalische Anschrift eintragen]`.
+
+Offen, menschliche Entscheidung: AVV/DPA und SCC mit OpenRouter, OpenAI und Anthropic; juristische Freigabe der Texte; `IP_HASH_SECRET` auf dem Server.

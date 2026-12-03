@@ -22,6 +22,21 @@ export default defineConfig(({ mode }) => {
         "/go": {
           target: process.env.API_PROXY || "http://127.0.0.1:8000",
         },
+        "/tiles": {
+          target: "https://tile.openstreetmap.org",
+          changeOrigin: true,
+          rewrite: (tilePath) => tilePath.replace(/^\/tiles/, ""),
+          headers: {
+            "User-Agent": "Soulmap/1.0 (+https://app.mithertz.online; intouch@mithertz.online)",
+            Referer: "https://app.mithertz.online/",
+          },
+          configure: (proxy) => {
+            proxy.on("proxyReq", (proxyReq) => {
+              proxyReq.removeHeader("cookie");
+              proxyReq.removeHeader("x-forwarded-for");
+            });
+          },
+        },
       },
     },
     test: {

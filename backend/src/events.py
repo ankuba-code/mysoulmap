@@ -9,12 +9,15 @@ from .db import get_engine
 from .geoip import country_code_for_ip
 from .models_chat import ChatRequest, ChatResponse
 from .models_events import EventType, LlmStatus, UsageEvent
+from .privacy_ip import ip_hash_for
 
 logger = logging.getLogger("soulmap.events")
 
 PROMPT_EXCERPT_LENGTH = 500
 _LANGUAGE = re.compile(r"^[A-Za-z]{2,3}$")
 _REGION = re.compile(r"^[A-Za-z]{2}$")
+_EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+_PHONE = re.compile(r"(?:\+|00)\d[\d\s()./-]{6,}\d|\b0\d(?:[\s()./-]*\d){6,}\b")
 
 
 def client_ip(request: Request) -> str:
@@ -108,11 +111,17 @@ def log_affiliate_click(request: Request, place_id: str) -> None:
     )
 
 
+def redact_feedback_text(text: str) -> str:
+    """Ersetzt E-Mail-Adressen und Telefonnummern, bevor die Notiz gespeichert wird."""
+    cleaned = _EMAIL.sub("[entfernt]", text)
+    return _PHONE.sub("[entfernt]", cleaned)
+
+
 def log_feedback(request: Request, vote: str, text: str) -> None:
     write_event(
         event_type=EventType.chat_feedback,
         feedback_vote=vote,
-        feedback_text=text[:500] or None,
+        feedback_text=redact_feedback_text(text)[:500] or None,
         **client_context(request),
     )
 
@@ -126,6 +135,11 @@ def log_rate_limited(request: Request) -> None:
 
 
 def write_event(**kwargs: object) -> None:
+    ip_address = kwargs.get("ip_address")
+    if "ip_hash" not in kwargs and isinstance(ip_address, str):
+        digest = ip_hash_for(ip_address)
+        if digest is not None:
+            kwargs["ip_hash"] = digest
     event = UsageEvent(occurred_at=_now(), **kwargs)
     try:
         with Session(get_engine()) as session:

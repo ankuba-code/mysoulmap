@@ -2,6 +2,10 @@
 target-version = "py312"
 src = ["src"]
 
+[tool.ruff.lint.per-file-ignores]
+# load_local_env() muss vor den übrigen Importen laufen.
+"src/main.py" = ["E402"]
+
 [tool.mypy]
 python_version = "3.12"
 mypy_path = "src"

@@ -5,7 +5,9 @@ from urllib.parse import parse_qs, urlparse
 
 from src.admin_pages import stats_page
 from src.langfuse_metrics import fetch_langfuse_widgets, reset_langfuse_cache
-from src.llm import _client, complete_llm, langfuse_enabled, langfuse_project_url
+from openai import AsyncOpenAI
+
+from src.llm import _client, complete_llm, flush_langfuse, langfuse_enabled, langfuse_project_url, mask_user_inputs
 from src.models_chat import ChatMessage
 
 
@@ -24,9 +26,27 @@ def test_langfuse_project_url_rejects_other_schemes(monkeypatch) -> None:
 
 
 def test_langfuse_stays_off_without_keys(monkeypatch) -> None:
+    called = {"openai": 0, "flush": 0}
+
+    class _LangfuseOpenAI:
+        def __init__(self, **_kwargs: object) -> None:
+            called["openai"] += 1
+
+    def _get_client() -> None:
+        called["flush"] += 1
+        raise AssertionError("get_client")
+
     monkeypatch.delenv("LANGFUSE_PUBLIC_KEY", raising=False)
     monkeypatch.delenv("LANGFUSE_SECRET_KEY", raising=False)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setattr("langfuse.openai.AsyncOpenAI", _LangfuseOpenAI)
+    monkeypatch.setattr("langfuse.get_client", _get_client)
     assert langfuse_enabled() is False
+    client = _client()
+    assert isinstance(client, AsyncOpenAI)
+    assert not isinstance(client, _LangfuseOpenAI)
+    flush_langfuse()
+    assert called == {"openai": 0, "flush": 0}
 
 
 def test_langfuse_client_is_used_when_keys_are_set(monkeypatch) -> None:
@@ -55,9 +75,17 @@ def test_langfuse_client_is_used_when_keys_are_set(monkeypatch) -> None:
         def __init__(self, **_kwargs: object) -> None:
             self.chat = _Chat()
 
+    configured: dict[str, object] = {}
+
+    class _Langfuse:
+        def __init__(self, **kwargs: object) -> None:
+            configured.update(kwargs)
+
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk-test")
     monkeypatch.setenv("LANGFUSE_SECRET_KEY", "sk-test")
+    monkeypatch.delenv("LANGFUSE_MASK_INPUT", raising=False)
+    monkeypatch.setattr("langfuse.Langfuse", _Langfuse)
     monkeypatch.setattr("langfuse.openai.AsyncOpenAI", _Client)
 
     assert langfuse_enabled() is True
@@ -72,6 +100,37 @@ def test_langfuse_client_is_used_when_keys_are_set(monkeypatch) -> None:
     assert result.place_ids == ["uluru_au"]
     assert seen["name"] == "soulmap-chat"
     assert seen["metadata"] == {"model": "openai/gpt-5-mini"}
+    mask = configured["mask"]
+    assert mask is mask_user_inputs
+    masked = mask(
+        data=[
+            {"role": "system", "content": "Systemprompt bleibt."},
+            {"role": "user", "content": "Mein Name ist Ada, ich suche Ruhe."},
+        ]
+    )
+    assert masked[0]["content"] == "Systemprompt bleibt."
+    assert masked[1]["content"] == "[maskiert]"
+
+
+def test_langfuse_mask_stays_off_when_disabled(monkeypatch) -> None:
+    configured: dict[str, object] = {}
+
+    class _Langfuse:
+        def __init__(self, **kwargs: object) -> None:
+            configured.update(kwargs)
+
+    class _Client:
+        def __init__(self, **_kwargs: object) -> None:
+            pass
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk-test")
+    monkeypatch.setenv("LANGFUSE_SECRET_KEY", "sk-test")
+    monkeypatch.setenv("LANGFUSE_MASK_INPUT", "false")
+    monkeypatch.setattr("langfuse.Langfuse", _Langfuse)
+    monkeypatch.setattr("langfuse.openai.AsyncOpenAI", _Client)
+    assert isinstance(_client(), _Client)
+    assert configured == {}
 
 
 class _Body:

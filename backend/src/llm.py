@@ -50,6 +50,68 @@ def langfuse_enabled() -> bool:
     return bool(os.getenv("LANGFUSE_PUBLIC_KEY", "").strip() and os.getenv("LANGFUSE_SECRET_KEY", "").strip())
 
 
+def langfuse_mask_input() -> bool:
+    raw = os.getenv("LANGFUSE_MASK_INPUT", "true").strip().lower()
+    return raw not in {"0", "false", "no", "off"}
+
+
+def mask_user_inputs(*, data: object, **_kwargs: object) -> object:
+    """Ersetzt Freitext und Chatnachrichten der Nutzerrolle, bevor sie Langfuse erreichen."""
+    return _mask_user_inputs(data)
+
+
+def _mask_user_inputs(data: object) -> object:
+    if isinstance(data, list):
+        return [_mask_user_inputs(item) for item in data]
+    if not isinstance(data, dict):
+        return data
+    if data.get("role") == "user" and "content" in data:
+        masked = dict(data)
+        content = data.get("content")
+        if isinstance(content, str):
+            masked["content"] = "[maskiert]"
+        elif isinstance(content, list):
+            masked["content"] = [_mask_content_part(part) for part in content]
+        return masked
+    messages = data.get("messages")
+    if isinstance(messages, list):
+        copied = dict(data)
+        copied["messages"] = [_mask_user_inputs(item) for item in messages]
+        return copied
+    return data
+
+
+def _mask_content_part(part: object) -> object:
+    if isinstance(part, str):
+        return "[maskiert]"
+    if isinstance(part, dict) and isinstance(part.get("text"), str):
+        masked = dict(part)
+        masked["text"] = "[maskiert]"
+        return masked
+    return part
+
+
+def _configure_langfuse_mask() -> None:
+    if not langfuse_mask_input():
+        return
+    from langfuse import Langfuse
+
+    Langfuse(mask=mask_user_inputs)
+
+
+def openrouter_zdr() -> bool:
+    raw = os.getenv("OPENROUTER_ZDR", "true").strip().lower()
+    return raw not in {"0", "false", "no", "off"}
+
+
+def _provider_preferences() -> dict[str, object]:
+    provider: dict[str, object] = {"require_parameters": True}
+    if openrouter_zdr():
+        provider["data_collection"] = "deny"
+        provider["zdr"] = True
+    return provider
+
+
 def langfuse_project_url() -> str | None:
     raw = os.getenv("LANGFUSE_PROJECT_URL", "").strip()
     parsed = urlparse(raw)
@@ -115,6 +177,7 @@ def _client() -> AsyncOpenAI:
     base_url = os.getenv("OPENROUTER_BASE_URL", OPENROUTER_BASE_URL).rstrip("/")
     if not langfuse_enabled():
         return AsyncOpenAI(api_key=api_key, base_url=base_url, timeout=TIMEOUT_SECONDS)
+    _configure_langfuse_mask()
     from langfuse.openai import AsyncOpenAI as LangfuseAsyncOpenAI
 
     return LangfuseAsyncOpenAI(api_key=api_key, base_url=base_url, timeout=TIMEOUT_SECONDS)
@@ -153,6 +216,9 @@ async def complete_llm(
             last_unavailable = LlmCallError("OPENAI_UNAVAILABLE")
             last_unavailable.__cause__ = exc
         except APIStatusError as exc:
+            if openrouter_zdr() and exc.status_code == 404:
+                logger.warning("llm_no_zdr_provider")
+                raise LlmCallError("LLM_NO_ZDR_PROVIDER") from exc
             if exc.status_code >= 500:
                 last_unavailable = LlmCallError("OPENAI_UNAVAILABLE")
                 last_unavailable.__cause__ = exc
@@ -187,7 +253,7 @@ def _json_text(content: str) -> str:
 async def _parse_once(payload: list[dict[str, str]], max_tokens: int) -> LlmOutput:
     model_id, slug = _selected_model()
     client = _client()
-    extra: dict[str, object] = {"provider": {"require_parameters": True}}
+    extra: dict[str, object] = {"provider": _provider_preferences()}
     if model_id == "claude-haiku-5-5":
         extra["reasoning"] = {"enabled": False}
     request: dict[str, object] = {
